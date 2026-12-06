@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cihhpilfm30on"]
+
+[ext_resource type="Texture2D" uid="uid://bfbnxmuid6j4b" path="res://content/textures/objects/wood_1/Wood026_1K-PNG_Color.png" id="1_qmvnt"]
+[ext_resource type="Texture2D" uid="uid://b7o1av34atp8y" path="res://content/textures/objects/wood_1/Wood026_1K-PNG_Displacement.png" id="2_owic4"]
+[ext_resource type="Texture2D" uid="uid://pt4x5fwjp8ii" path="res://content/textures/objects/wood_1/Wood026_1K-PNG_NormalGL.png" id="3_5a74s"]
+[ext_resource type="Texture2D" uid="uid://db1sspjdxi37a" path="res://content/textures/objects/wood_1/Wood026_1K-PNG_Roughness.png" id="4_5rfm7"]
+
+[resource]
+albedo_texture = ExtResource("1_qmvnt")
+roughness_texture = ExtResource("4_5rfm7")
+roughness_texture_channel = 4
+normal_enabled = true
+normal_texture = ExtResource("3_5a74s")
+heightmap_enabled = true
+heightmap_scale = 1.0
+heightmap_texture = ExtResource("2_owic4")

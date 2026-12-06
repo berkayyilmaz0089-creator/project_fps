@@ -1,3 +1,4 @@
+class_name DebugLabel
 extends Label
 
 @export_group("Settings")

@@ -48,8 +48,6 @@ var _was_grounded: bool = true
 var _last_stamina: float = 0.0
 
 func _ready() -> void:
-	add_to_group("saveable")
-	
 	_current_stamina = max_stamina
 	_last_stamina = _current_stamina
 	

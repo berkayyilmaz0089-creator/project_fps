@@ -10,8 +10,8 @@ extends Node
 @export var grouped_audio_data: Array[Dictionary] = []
 
 @export_group("Audio Settings")
-@export var min_pitch: float = 0.85
-@export var max_pitch: float = 1.15
+@export var min_pitch: float = 0.8
+@export var max_pitch: float = 1.2
 @export_flags_3d_physics var ground_mask: int = 1
 
 @export_group("Movement Intervals")

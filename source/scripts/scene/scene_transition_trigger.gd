@@ -10,11 +10,8 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 func _on_body_entered(body: Node3D) -> void:
-	if not body.is_in_group(trigger_group):
+	if not body.is_in_group(trigger_group) or target_scene_path.is_empty():
 		return
 
-	if target_scene_path.is_empty():
-		return
-
-	if SceneManager != null and not SceneManager._is_transitioning:
+	if SceneManager.can_transition():
 		SceneManager.load_scene_async(target_scene_path, target_point_id, global_position, transition_volume, body)

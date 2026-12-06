@@ -6,6 +6,7 @@ Welcome to Project FPS. This is a base game or a core framework that aims to let
 2. Player Audio like footsteps depending on the speed and surface tag, jump and land sounds
 3. Save/Load system which handles saveable objects and scripts through the saveable group (NOTE: If you are going to make a commerical game, make sure to put in a real 256-AES encryption key in save_manager.gd)
 4. Scene Management and Transition system that handles persistent scenes, objects and transitions between scenes.
+5. A Pickup System that lets the player pick up the physics objects and throw them without any known game-breaking bugs (like prop climbing, wall climbing, etc)
 
 This project includes third-party digital assets (including 3D models, textures, sound effects, and animations) obtained from open platforms under their respective free and attribution-friendly licensing terms. These assets are integrated solely for demonstration, testing, and aesthetic representation. They do not constitute the core functionality or original codebase of the framework. A credit list is formally documented in the LICENSINGINFO.md file included in this repository.
 
