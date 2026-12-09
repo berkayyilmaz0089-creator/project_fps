@@ -4,14 +4,14 @@ extends Node3D
 @export_group("Pickup Settings")
 @export_flags_3d_physics var pickup_layer_mask: int = 1
 @export_flags_3d_physics var obstruction_layer_mask: int = 1
-@export var pickup_range: float = 1.5
-@export var hold_distance: float = 1.5
-@export var max_hold_distance: float = 3.0
+@export var pickup_range: float = 1.75
+@export var hold_distance: float = 1.75
+@export var max_hold_distance: float = 2.5
 @export var pull_force: float = 300.0
 @export var base_throw_speed: float = 5.0
-@export var mass_speed_penalty: float = 2.0
-@export var max_hold_speed: float = 1.0          # Tutulan objenin maksimum hızı
-@export var max_hold_angular_speed: float = 1.0
+@export var mass_speed_penalty: float = 0.5
+@export var max_hold_speed: float = 10.0
+@export var max_drop_speed: float = 10.0
 
 @export_group("References")
 @export var player_camera: Camera3D
@@ -89,20 +89,7 @@ func _physics_process(delta: float) -> void:
 		_held_object.linear_velocity = _held_object.linear_velocity.lerp(Vector3.ZERO, delta * 15.0)
 		_held_object.angular_velocity = Vector3.ZERO
 
-	# Hız sınırlaması: kamera dönerken obje fırlamasın
-	_clamp_held_velocity()
-
-func _clamp_held_velocity() -> void:
-	if not is_instance_valid(_held_object):
-		return
-
-	var max_speed_sq: float = max_hold_speed * max_hold_speed
-	if _held_object.linear_velocity.length_squared() > max_speed_sq:
-		_held_object.linear_velocity = _held_object.linear_velocity.normalized() * max_hold_speed
-
-	var max_ang_sq: float = max_hold_angular_speed * max_hold_angular_speed
-	if _held_object.angular_velocity.length_squared() > max_ang_sq:
-		_held_object.angular_velocity = _held_object.angular_velocity.normalized() * max_hold_angular_speed
+	_held_object.linear_velocity = _held_object.linear_velocity.limit_length(max_hold_speed)
 
 func _is_too_far_away() -> bool:
 	if not is_instance_valid(_held_object):
@@ -155,6 +142,7 @@ func _drop_object() -> void:
 			_held_object.lock_rotation = false
 
 		_held_object.angular_velocity = Vector3.ZERO
+		_held_object.linear_velocity = _held_object.linear_velocity.limit_length(max_drop_speed)
 
 	_held_object = null
 	_is_holding = false
