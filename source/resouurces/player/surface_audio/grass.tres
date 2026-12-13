@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SurfaceAudio" format=3 uid="uid://ckgg0se10v04q"]
+
+[ext_resource type="Script" uid="uid://2dfcd05dgxvr" path="res://source/scripts/player/surface_audio.gd" id="1_ehnu5"]
+[ext_resource type="AudioStream" uid="uid://2h4ys37vvy6k" path="res://content/audio/player/player_jump_normal.wav" id="1_ira06"]
+[ext_resource type="AudioStream" uid="uid://ce58hsjhsgo0" path="res://content/audio/player/player_walk_grass.wav" id="2_o7247"]
+
+[resource]
+script = ExtResource("1_ehnu5")
+group_name = "grass"
+walk_clip = ExtResource("2_o7247")
+jump_clip = ExtResource("1_ira06")
+land_clip = ExtResource("2_o7247")
+metadata/_custom_type_script = "uid://2dfcd05dgxvr"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SurfaceAudio" format=3 uid="uid://b60rvepvcki82"]
+
+[ext_resource type="AudioStream" uid="uid://2h4ys37vvy6k" path="res://content/audio/player/player_jump_normal.wav" id="1_25ymw"]
+[ext_resource type="AudioStream" uid="uid://b558g4v17711t" path="res://content/audio/player/player_walk_wood.wav" id="2_25ymw"]
+[ext_resource type="Script" uid="uid://2dfcd05dgxvr" path="res://source/scripts/player/surface_audio.gd" id="3_usp7w"]
+
+[resource]
+script = ExtResource("3_usp7w")
+group_name = "wood"
+walk_clip = ExtResource("2_25ymw")
+jump_clip = ExtResource("1_25ymw")
+land_clip = ExtResource("2_25ymw")
+metadata/_custom_type_script = "uid://2dfcd05dgxvr"

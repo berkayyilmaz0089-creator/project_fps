@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cnu6xhxmic3be"]
+
+[ext_resource type="Texture2D" uid="uid://dqd50rm3gray1" path="res://content/textures/objects/grass_1/Grass005_1K-PNG_Color.png" id="1_tuqem"]
+[ext_resource type="Texture2D" uid="uid://hdg0lnjcoigm" path="res://content/textures/objects/grass_1/Grass005_1K-PNG_AmbientOcclusion.png" id="2_qwbrg"]
+[ext_resource type="Texture2D" uid="uid://jfvvo4l6g2v3" path="res://content/textures/objects/grass_1/Grass005_1K-PNG_Displacement.png" id="3_ardp3"]
+[ext_resource type="Texture2D" uid="uid://c55vcjnhorlip" path="res://content/textures/objects/grass_1/Grass005_1K-PNG_NormalGL.png" id="4_j6pwx"]
+[ext_resource type="Texture2D" uid="uid://dnagwxxajkynm" path="res://content/textures/objects/grass_1/Grass005_1K-PNG_Roughness.png" id="5_epqdh"]
+
+[resource]
+albedo_texture = ExtResource("1_tuqem")
+roughness_texture = ExtResource("5_epqdh")
+roughness_texture_channel = 4
+normal_enabled = true
+normal_texture = ExtResource("4_j6pwx")
+ao_enabled = true
+ao_texture = ExtResource("2_qwbrg")
+ao_texture_channel = 4
+heightmap_enabled = true
+heightmap_scale = 1.0
+heightmap_texture = ExtResource("3_ardp3")

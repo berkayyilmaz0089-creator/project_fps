@@ -8,8 +8,6 @@ const COOLDOWN_MSEC: int = 500
 const SAVEABLE_GROUP: String = "saveable"
 const POINT_GROUP: String = "transition_points"
 
-var _scene_pool: Dictionary = {}
-var _pool_order: Array[String] = []
 var _data_registry: Dictionary = {}
 var _is_transitioning: bool = false
 var _cooldown_end_msec: int = 0
@@ -38,7 +36,7 @@ func get_active_scene_path() -> String:
 
 func reset_game_data() -> void:
 	_data_registry.clear()
-	_clear_all_scenes()
+	_remove_current_scene()
 
 func load_scene_async(target_scene_path: String, target_point_id: String, source_position: Vector3, transition_volume: Area3D, player_body: Node3D) -> void:
 	if not can_transition():
@@ -56,13 +54,12 @@ func load_scene_async(target_scene_path: String, target_point_id: String, source
 	await get_tree().physics_frame
 
 	var carried: Array[Node3D] = _get_carried_bodies(transition_volume, player_body)
-	var is_new_scene: bool = not _scene_pool.has(target_path)
 
 	get_tree().paused = true
 	_save_animations.show_loading_ui(true)
-	await _save_animations.take_freeze_layer(is_new_scene)
+	await _save_animations.take_freeze_layer(true)
 
-	var new_scene: Node = await _get_or_load_scene(target_path)
+	var new_scene: Node = await _load_scene(target_path)
 
 	if new_scene == null:
 		push_error("Cannot load scene: " + target_path)
@@ -74,20 +71,20 @@ func load_scene_async(target_scene_path: String, target_point_id: String, source
 
 	var moved: Array[Dictionary] = []
 	var carried_ids: Dictionary = {}
+	var carried_saveables: Array[Node] = []
 
 	for body in carried:
 		for saveable in _get_subtree_saveables(body):
 			carried_ids[saveable.get_save_id()] = true
+			carried_saveables.append(saveable)
 
 		moved.append({"node": body, "offset": body.global_position - source_position, "linear_velocity": _get_linear_velocity(body), "angular_velocity": body.angular_velocity if body is RigidBody3D else Vector3.ZERO})
 
 		body.get_parent().remove_child(body)
 
-	_put_scene_to_sleep(old_scene)
+	_remove_node(old_scene)
 	_activate_scene(new_scene)
-
-	if is_new_scene:
-		_apply_registry_data(new_scene, carried_ids)
+	_apply_registry_data(new_scene, carried_ids)
 
 	var target_point: Node3D = _find_transition_point(new_scene, target_point_id)
 
@@ -99,7 +96,7 @@ func load_scene_async(target_scene_path: String, target_point_id: String, source
 
 	await get_tree().physics_frame
 
-	_capture_scene_data(new_scene)
+	_capture_nodes(carried_saveables, new_scene)
 	_end_transition()
 	scene_transition_completed.emit()
 
@@ -109,10 +106,10 @@ func load_scene_for_save(target_scene_path: String, saved_nodes_dict: Dictionary
 
 	_is_transitioning = true
 
-	_clear_all_scenes()
+	_remove_current_scene()
 	_data_registry = saved_nodes_dict.duplicate(true)
 
-	var new_scene: Node = await _get_or_load_scene(_to_resource_path(target_scene_path))
+	var new_scene: Node = await _load_scene(_to_resource_path(target_scene_path))
 
 	if new_scene != null:
 		_activate_scene(new_scene)
@@ -124,6 +121,21 @@ func load_scene_for_save(target_scene_path: String, saved_nodes_dict: Dictionary
 
 	_is_transitioning = false
 	_cooldown_end_msec = Time.get_ticks_msec() + COOLDOWN_MSEC
+
+func destroy_saveable(node: Node) -> void:
+	var scene: Node = get_tree().current_scene
+
+	if scene != null:
+		for saveable in _get_subtree_saveables(node):
+			_data_registry[saveable.get_save_id()] = {"_scene_path": scene.scene_file_path, "_removed": true}
+
+	_remove_node(node)
+
+func get_registry_data() -> Dictionary:
+	if not _is_transitioning and get_tree().current_scene != null:
+		_capture_scene_data(get_tree().current_scene)
+
+	return _data_registry.duplicate(true)
 
 func _end_transition() -> void:
 	get_tree().paused = false
@@ -232,25 +244,16 @@ func _get_subtree_saveables(root_node: Node) -> Array[Node]:
 
 	return result
 
-func destroy_saveable(node: Node) -> void:
-	var scene: Node = get_tree().current_scene
-
-	if scene != null:
-		for saveable in _get_subtree_saveables(node):
-			_data_registry[saveable.get_save_id()] = {"_scene_path": scene.scene_file_path, "_removed": true}
-
-	_remove_node(node)
-
-func get_registry_data() -> Dictionary:
-	if not _is_transitioning and get_tree().current_scene != null:
-		_capture_scene_data(get_tree().current_scene)
-
-	return _data_registry.duplicate(true)
-
 func _capture_scene_data(scene: Node) -> void:
+	_capture_nodes(_get_scene_saveables(scene), scene)
+
+func _capture_nodes(nodes: Array[Node], scene: Node) -> void:
 	var scene_path: String = scene.scene_file_path
 
-	for node in _get_scene_saveables(scene):
+	for node in nodes:
+		if not is_instance_valid(node) or not node.is_inside_tree():
+			continue
+
 		var state: Dictionary = node.capture_state()
 		state["_scene_path"] = scene_path
 		state["_removed"] = false
@@ -422,32 +425,15 @@ func _remove_node(node: Node) -> void:
 
 	node.queue_free()
 
-func _activate_scene(scene: Node) -> void:
-	_scene_pool.erase(scene.scene_file_path)
-	_pool_order.erase(scene.scene_file_path)
-	get_tree().root.add_child(scene)
-	get_tree().current_scene = scene
-
-func _put_scene_to_sleep(scene: Node) -> void:
-	var scene_path: String = scene.scene_file_path
-
-	get_tree().root.remove_child(scene)
-	_scene_pool[scene_path] = scene
-	_pool_order.erase(scene_path)
-	_pool_order.append(scene_path)
-
-func _clear_all_scenes() -> void:
+func _remove_current_scene() -> void:
 	var current_scene: Node = get_tree().current_scene
 
 	if current_scene != null:
 		_remove_node(current_scene)
 
-	for scene in _scene_pool.values():
-		if is_instance_valid(scene):
-			scene.free()
-
-	_scene_pool.clear()
-	_pool_order.clear()
+func _activate_scene(scene: Node) -> void:
+	get_tree().root.add_child(scene)
+	get_tree().current_scene = scene
 
 func _to_resource_path(path: String) -> String:
 	if path.begins_with("uid://"):
@@ -460,10 +446,7 @@ func _to_resource_path(path: String) -> String:
 
 	return path
 
-func _get_or_load_scene(scene_path: String) -> Node:
-	if _scene_pool.has(scene_path) and is_instance_valid(_scene_pool[scene_path]):
-		return _scene_pool[scene_path]
-
+func _load_scene(scene_path: String) -> Node:
 	if ResourceLoader.load_threaded_request(scene_path) != OK:
 		return null
 

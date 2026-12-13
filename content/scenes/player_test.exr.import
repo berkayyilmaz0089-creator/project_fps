@@ -3,21 +3,21 @@
 importer="2d_array_texture"
 type="CompressedTexture2DArray"
 uid="uid://bfgalarh3hs0n"
-path.bptc="res://.godot/imported/player_test.exr-53c6b1813f8fc588e464c3915e273849.bptc.ctexarray"
+path="res://.godot/imported/player_test.exr-53c6b1813f8fc588e464c3915e273849.ctexarray"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://content/scenes/player_test.exr"
-dest_files=["res://.godot/imported/player_test.exr-53c6b1813f8fc588e464c3915e273849.bptc.ctexarray"]
+dest_files=["res://.godot/imported/player_test.exr-53c6b1813f8fc588e464c3915e273849.ctexarray"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SurfaceAudio" format=3 uid="uid://if13ih7edgy4"]
+
+[ext_resource type="AudioStream" uid="uid://2h4ys37vvy6k" path="res://content/audio/player/player_jump_normal.wav" id="1_rgvv1"]
+[ext_resource type="AudioStream" uid="uid://cp5gdwrjyxgal" path="res://content/audio/player/player_walk_gravel.wav" id="2_rgvv1"]
+[ext_resource type="Script" uid="uid://2dfcd05dgxvr" path="res://source/scripts/player/surface_audio.gd" id="3_2an3h"]
+
+[resource]
+script = ExtResource("3_2an3h")
+group_name = "gravel"
+walk_clip = ExtResource("2_rgvv1")
+jump_clip = ExtResource("1_rgvv1")
+land_clip = ExtResource("2_rgvv1")
+metadata/_custom_type_script = "uid://2dfcd05dgxvr"

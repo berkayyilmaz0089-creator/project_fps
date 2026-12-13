@@ -1,6 +1,8 @@
 class_name PlayerPickup
 extends Node3D
 
+const HOLDING_GROUP: String = "holding_object"
+
 @export_group("Pickup Settings")
 @export_flags_3d_physics var pickup_layer_mask: int = 1
 @export_flags_3d_physics var obstruction_layer_mask: int = 1
@@ -13,9 +15,14 @@ extends Node3D
 @export var max_hold_speed: float = 10.0
 @export var max_drop_speed: float = 10.0
 
+@export_group("Audio Settings")
+@export var pickup_sound: AudioStream
+
 @export_group("References")
 @export var player_camera: Camera3D
+@export var player_body: CharacterBody3D
 @export var body_collider: CollisionShape3D
+@export var audio_player: AudioStreamPlayer3D
 
 var _pickup_ray: RayCast3D
 var _hold_point: Node3D
@@ -26,6 +33,9 @@ var _is_holding: bool = false
 var _pending_hold_id: String = ""
 
 func _ready() -> void:
+	if player_body == null and body_collider != null:
+		player_body = body_collider.get_parent() as CharacterBody3D
+
 	if player_camera == null:
 		set_process_unhandled_input(false)
 		set_physics_process(false)
@@ -57,8 +67,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		if _is_holding:
 			_drop_object()
-		else:
-			_try_pickup()
+			get_viewport().set_input_as_handled()
+		elif _try_pickup():
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("primary_use") and _is_holding:
 		_throw_object()
 
@@ -74,7 +85,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_hold_point.position = _hold_point.position.lerp(Vector3(0, 0, -hold_distance), delta * 5.0)
 
-	if _is_too_far_away():
+	if _is_too_far_away() or _is_standing_on_object(_held_object):
 		_drop_object()
 		return
 
@@ -97,24 +108,33 @@ func _is_too_far_away() -> bool:
 
 	return _held_object.global_position.distance_to(player_camera.global_position) > max_hold_distance
 
-func _try_pickup() -> void:
+func _try_pickup() -> bool:
 	_pickup_ray.force_raycast_update()
 
 	if not _pickup_ray.is_colliding():
-		return
+		return false
 
 	var collider = _pickup_ray.get_collider()
 
 	if not (collider is RigidBody3D) or not is_instance_valid(collider):
-		return
+		return false
 
 	if (collider.collision_layer & pickup_layer_mask) == 0:
-		return
+		return false
 
 	if _is_standing_on_object(collider):
-		return
+		return false
 
 	_grab_object(collider)
+	_play_pickup_sound()
+	return true
+
+func _play_pickup_sound() -> void:
+	if pickup_sound == null:
+		return
+
+	audio_player.stream = pickup_sound
+	audio_player.play()
 
 func _grab_object(body: RigidBody3D) -> void:
 	_held_object = body
@@ -128,6 +148,7 @@ func _grab_object(body: RigidBody3D) -> void:
 		_held_object.lock_rotation = true
 
 	_is_holding = true
+	add_to_group(HOLDING_GROUP)
 	_obstruction_cast.enabled = true
 	set_physics_process(true)
 
@@ -146,6 +167,10 @@ func _drop_object() -> void:
 
 	_held_object = null
 	_is_holding = false
+
+	if is_in_group(HOLDING_GROUP):
+		remove_from_group(HOLDING_GROUP)
+
 	_obstruction_cast.enabled = false
 	set_physics_process(false)
 
@@ -182,6 +207,13 @@ func _calculate_dynamic_distance() -> void:
 	_hold_point.position = Vector3(0, 0, -target_distance)
 
 func _is_standing_on_object(body: RigidBody3D) -> bool:
+	if player_body != null:
+		for i in player_body.get_slide_collision_count():
+			var collision: KinematicCollision3D = player_body.get_slide_collision(i)
+
+			if collision.get_collider() == body and collision.get_normal().y > 0.5:
+				return true
+
 	if body_collider == null:
 		return false
 

@@ -1,13 +1,20 @@
 class_name PlayerAudio
 extends Node
 
+enum ClipType
+{
+	WALK,
+	JUMP,
+	LAND
+}
+
 @export_group("Default Audio")
 @export var default_walk_clip: AudioStream
 @export var default_jump_clip: AudioStream
 @export var default_land_clip: AudioStream
 
-@export_group("Grouped Audio")
-@export var grouped_audio_data: Array[Dictionary] = []
+@export_group("Surface Audio")
+@export var surface_audios: Array[SurfaceAudio] = []
 
 @export_group("Audio Settings")
 @export var min_pitch: float = 0.8
@@ -82,48 +89,72 @@ func _get_current_interval(current_speed: float) -> float:
 
 	return walk_interval
 
-func _get_surface_clips() -> Dictionary:
+func _get_surface_audio() -> SurfaceAudio:
 	var space_state = player_body.get_world_3d().direct_space_state
-	
+
 	var origin: Vector3 = player_body.global_position + Vector3.UP * 0.5
 	var end: Vector3 = origin + Vector3.DOWN * 2.0
 
 	var query = PhysicsRayQueryParameters3D.create(origin, end, ground_mask)
+	query.exclude = [player_body.get_rid()]
 	var result = space_state.intersect_ray(query)
 
-	if not result.is_empty():
-		var hit_collider = result["collider"]
+	if result.is_empty():
+		return null
 
-		if hit_collider != null:
-			for data in grouped_audio_data:
-				if data.has("group_name") and data.has("walk_clip"):
-					var group_name: String = data["group_name"]
-					
-					if not group_name.is_empty() and hit_collider.is_in_group(group_name):
-						var walk_clip = data.get("walk_clip", null)
-						var jump_clip = data.get("jump_clip", null)
-						var land_clip = data.get("land_clip", null)
-						return {"walk": walk_clip, "jump": jump_clip, "land": land_clip}
+	var hit_collider = result["collider"]
 
-	return {"walk": default_walk_clip, "jump": default_jump_clip, "land": default_land_clip}
+	if hit_collider == null:
+		return null
+
+	for surface in surface_audios:
+		if surface == null or surface.group_name.is_empty():
+			continue
+
+		if hit_collider.is_in_group(surface.group_name):
+			return surface
+
+	return null
+
+func _get_default_clip(clip_type: ClipType) -> AudioStream:
+	if clip_type == ClipType.JUMP:
+		return default_jump_clip
+
+	if clip_type == ClipType.LAND:
+		return default_land_clip
+
+	return default_walk_clip
+
+func _get_surface_clip(surface: SurfaceAudio, clip_type: ClipType) -> AudioStream:
+	if clip_type == ClipType.JUMP:
+		return surface.jump_clip
+
+	if clip_type == ClipType.LAND:
+		return surface.land_clip
+
+	return surface.walk_clip
+
+func _play_audio(clip_type: ClipType) -> void:
+	var clip: AudioStream = _get_default_clip(clip_type)
+	var surface: SurfaceAudio = _get_surface_audio()
+
+	if surface != null:
+		var surface_clip: AudioStream = _get_surface_clip(surface, clip_type)
+
+		if surface_clip != null:
+			clip = surface_clip
+
+	if clip != null:
+		_play_clip_with_pitch(clip)
 
 func _play_walk_audio() -> void:
-	var clips: Dictionary = _get_surface_clips()
-
-	if clips["walk"] != null:
-		_play_clip_with_pitch(clips["walk"])
+	_play_audio(ClipType.WALK)
 
 func _play_jump_audio() -> void:
-	var clips: Dictionary = _get_surface_clips()
-
-	if clips["jump"] != null:
-		_play_clip_with_pitch(clips["jump"])
+	_play_audio(ClipType.JUMP)
 
 func _play_land_audio() -> void:
-	var clips: Dictionary = _get_surface_clips()
-
-	if clips["land"] != null:
-		_play_clip_with_pitch(clips["land"])
+	_play_audio(ClipType.LAND)
 
 func _play_clip_with_pitch(clip: AudioStream) -> void:
 	if audio_source == null:
