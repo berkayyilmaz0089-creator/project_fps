@@ -46,11 +46,6 @@ var _skip_next_land_check: bool = true
 var _highest_y: float = 0.0
 
 func _ready() -> void:
-	add_to_group("saveable")
-
-	if player_stats == null:
-		player_stats = get_node_or_null("PlayerStats") as PlayerStats
-
 	_highest_y = global_position.y
 
 	floor_snap_length = 0.2

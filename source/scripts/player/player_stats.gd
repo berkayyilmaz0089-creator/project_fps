@@ -43,11 +43,7 @@ var _death_time: int = 0
 
 func _ready() -> void:
 	add_to_group("player_stats")
-
-	if audio_player == null:
-		audio_player = AudioStreamPlayer3D.new()
-		add_child(audio_player)
-
+	
 	set_process_input(false)
 
 func _input(event: InputEvent) -> void:

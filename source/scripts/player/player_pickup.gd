@@ -34,14 +34,7 @@ var _pending_hold_id: String = ""
 
 func _ready() -> void:
 	add_to_group("player_input")
-
-	if audio_player == null:
-		audio_player = AudioStreamPlayer.new()
-		add_child(audio_player)
-
-	if player_body == null and body_collider != null:
-		player_body = body_collider.get_parent() as CharacterBody3D
-
+	
 	if player_camera == null:
 		set_process_unhandled_input(false)
 		set_physics_process(false)

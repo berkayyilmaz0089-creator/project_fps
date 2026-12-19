@@ -27,9 +27,6 @@ enum LookMode
 var _pitch: float = 0.0
 
 func _ready() -> void:
-	if player_stats == null and player_body != null:
-		player_stats = player_body.get_node_or_null("PlayerStats") as PlayerStats
-
 	if current_look_mode == LookMode.MOUSE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 

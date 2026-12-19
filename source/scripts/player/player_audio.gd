@@ -36,15 +36,6 @@ var _was_on_floor: bool = true
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _ready() -> void:
-	if player_body == null:
-		player_body = get_parent() as CharacterBody3D
-
-	if player_movement == null and player_body != null:
-		player_movement = player_body.get_node_or_null("PlayerMovement") as PlayerMovement
-
-	if audio_source == null:
-		audio_source = get_node_or_null("AudioStreamPlayer3D") as AudioStreamPlayer3D
-		
 	_rng.randomize()
 
 func _process(delta: float) -> void:
