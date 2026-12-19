@@ -399,7 +399,6 @@ jolt_physics_3d/simulation/velocity_steps=8
 
 [rendering]
 
-occlusion_culling/bvh_build_quality=1
 textures/streaming/enabled=true
 textures/streaming/min_lod=2
 textures/streaming/max_lod=6

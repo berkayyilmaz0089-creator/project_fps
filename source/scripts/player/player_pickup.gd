@@ -15,7 +15,7 @@ const HOLDING_GROUP: String = "holding_object"
 @export var max_hold_speed: float = 10.0
 @export var max_drop_speed: float = 10.0
 
-@export_group("Audio Settings")
+@export_group("Audio")
 @export var pickup_sound: AudioStream
 
 @export_group("References")
@@ -33,6 +33,12 @@ var _is_holding: bool = false
 var _pending_hold_id: String = ""
 
 func _ready() -> void:
+	add_to_group("player_input")
+
+	if audio_player == null:
+		audio_player = AudioStreamPlayer.new()
+		add_child(audio_player)
+
 	if player_body == null and body_collider != null:
 		player_body = body_collider.get_parent() as CharacterBody3D
 
@@ -230,6 +236,15 @@ func _is_standing_on_object(body: RigidBody3D) -> bool:
 		return false
 
 	return result["collider"] == body
+
+func set_input_enabled(value: bool) -> void:
+	if player_camera == null:
+		return
+
+	set_process_unhandled_input(value)
+
+	if not value and _is_holding:
+		_drop_object()
 
 func get_held_object() -> RigidBody3D:
 	if is_instance_valid(_held_object):

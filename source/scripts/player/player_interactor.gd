@@ -14,6 +14,12 @@ const MAX_PARENT_STEPS: int = 4
 @export var player_camera: Camera3D
 @export var player_body: CharacterBody3D
 
+func _ready() -> void:
+	add_to_group("player_input")
+
+func set_input_enabled(value: bool) -> void:
+	set_process_unhandled_input(value)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("interact"):
 		return
