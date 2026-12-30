@@ -11,13 +11,14 @@ config_version=5
 [application]
 
 config/name="Project FPS"
+config/version="0.4"
 run/main_scene="uid://bjmvvm57fbu0c"
 config/features=PackedStringArray("4.8", "Mobile")
 boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/show_image=false
 boot_splash/stretch_mode=0
 boot_splash/use_filter=false
-config/icon="res://icon.svg"
+config/icon="uid://b4gq0lvfm4ttm"
 
 [autoload]
 
@@ -403,7 +404,6 @@ textures/streaming/enabled=true
 textures/streaming/min_lod=2
 textures/streaming/max_lod=6
 rendering_device/driver.windows="d3d12"
-renderer/rendering_method="mobile"
 lights_and_shadows/directional_shadow/size=2048
 reflections/reflection_atlas/reflection_size=128
 occlusion_culling/occlusion_rays_per_thread=256

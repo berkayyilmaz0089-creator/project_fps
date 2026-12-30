@@ -52,11 +52,14 @@ func _apply_look(look_delta: Vector2) -> void:
 		return
 
 	if player_body != null:
-		player_body.rotation.y = wrapf(player_body.rotation.y - deg_to_rad(look_delta.x * sensitivity), -PI, PI)
+		var yaw_delta: float = deg_to_rad(look_delta.x * sensitivity)
+		var new_yaw: float = player_body.rotation.y - yaw_delta
+		new_yaw = fposmod(new_yaw + PI, TAU) - PI
+		player_body.rotation.y = new_yaw
 
 	_pitch = clampf(_pitch - look_delta.y * sensitivity, _get_min_pitch(), max_pitch)
 	_apply_pitch()
-
+	
 func _get_min_pitch() -> float:
 	if player_stats != null and player_stats.is_dead():
 		return maxf(min_pitch, dead_min_pitch)

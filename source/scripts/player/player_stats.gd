@@ -76,7 +76,9 @@ func take_direct_damage(amount: float) -> void:
 	_finish_damage(amount)
 
 func apply_fall_damage(fall_height: float) -> void:
-	take_direct_damage((fall_height - safe_fall_height) * fall_damage_per_y)
+	var raw_damage: float = (fall_height - safe_fall_height) * fall_damage_per_y
+	var damage: float = ceilf(raw_damage)
+	take_direct_damage(damage)
 
 func add_health(amount: float) -> void:
 	if not _is_dead:
